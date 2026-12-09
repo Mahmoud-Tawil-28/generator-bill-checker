@@ -9,7 +9,8 @@ export const PRICES = [
     label: "November 2026",
     standard: 50382,
     higher: 55420,
-    source: "Ministry of Energy and Water announcement, 26 November 2026",
+    source:
+      "Ministry of Energy and Water announcement, 26 November 2026, as reported by MTV Lebanon",
   },
   {
     month: "2026-08",
