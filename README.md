@@ -63,7 +63,7 @@ The Ministry publishes the new price near the end of each month.
 | `calc.js` | All the bill calculations, as plain functions |
 | `prices.js` | The official prices for each month |
 | `tests/` | One test per acceptance criterion |
-| `SPEC.md` | Requirements R1-R8 and acceptance criteria A1-A20 |
+| `SPEC.md` | Requirements R1-R8 and acceptance criteria A1-A22 |
 | `CLAUDE.md` | Our project rules for Claude Code |
 | `AI_USE.md` | How we used AI in this project |
 | `.claude/agents/` | Our 3 Claude Code agents: architect, tester, reviewer |

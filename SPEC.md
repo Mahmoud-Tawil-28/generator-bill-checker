@@ -43,7 +43,8 @@ subscriptions, accounts, Arabic. We add these only if real users ask.
   presses Check, then the page shows 150 kWh used.
 - **A2.** Given this reading (1,250) is lower than last reading (1,400), when
   the user presses Check, then the page shows "This month's reading can't be
-  lower than last month's" and shows no bill.
+  lower than last month's. Check that the two readings aren't swapped." and
+  shows no bill.
 - **A3.** Given either reading is empty or negative, when the user presses
   Check, then the page asks for a valid reading and shows no bill.
 
@@ -76,6 +77,9 @@ subscriptions, accounts, Arabic. We add these only if real users ask.
 - **A13.** Given the user switches from the standard price to the higher
   price, then the price field changes to that month's higher price.
 - **A14.** Given the user types their own price, then the bill uses that price.
+- **A21.** Given the user picks an older month from the list (for a bill that
+  arrived late), then the price field shows that month's price for the chosen
+  area.
 
 ### R6. Compare with what the owner charged (optional)
 
@@ -88,10 +92,13 @@ subscriptions, accounts, Arabic. We add these only if real users ask.
 
 ### R7. Easy to read on a phone and a laptop
 
-- **A18.** Given a screen 375 px wide, then every field, the Check button and
-  the result are visible without scrolling sideways.
+- **A18.** Given a screen 320 px to 375 px wide, then every field, the Check
+  button and the result are visible without scrolling sideways, including a
+  large bill (30 A, 1,000 kWh at the higher price: LL 57,305,000).
 - **A19.** Given any amount, then it is shown with thousands separators and
   "LL", for example LL 7,621,150.
+- **A22.** Given a result is showing, when the user changes any field, then the
+  old result is hidden until they press Check again.
 
 ### R8. Private
 

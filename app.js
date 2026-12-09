@@ -3,11 +3,20 @@ import { AMP_OPTIONS, checkBill, comparisonMessage, formatKwh, formatLL } from "
 import { findMonth, initialState, monthsNewestFirst, priceFor } from "./prices.js";
 
 const $ = (id) => document.getElementById(id);
+const FIELD_IDS = ["last", "current", "amps", "price", "owner"];
 
+// A18: keeps a number and its unit on one line, so "150 kWh" never splits.
+const NBSP = "\u00a0";
+
+// A13: the standard price applies unless the user picks the higher one.
 function selectedArea() {
-  return document.querySelector('input[name="area"]:checked').value;
+  for (const radio of document.querySelectorAll('input[name="area"]')) {
+    if (radio.checked) return radio.value;
+  }
+  return "standard";
 }
 
+// A12, A13, A21: fill the price field from the chosen month and area.
 function fillPrice() {
   const entry = findMonth($("month").value);
   if (!entry) return;
@@ -15,9 +24,16 @@ function fillPrice() {
   $("source").textContent = entry.source;
 }
 
+// A22: an old bill must never sit on screen next to inputs the user has changed.
+function hideResult() {
+  $("result").hidden = true;
+  $("r-compare").hidden = true;
+  $("r-compare").textContent = "";
+}
+
 function setUp() {
   for (const amps of AMP_OPTIONS) {
-    $("amps").add(new Option(`${amps} A`, String(amps)));
+    $("amps").add(new Option(`${amps}${NBSP}A`, String(amps)));
   }
   for (const entry of monthsNewestFirst()) {
     $("month").add(new Option(entry.label, entry.month));
@@ -27,9 +43,17 @@ function setUp() {
   $("month").value = start.month;
   fillPrice();
 
-  $("month").addEventListener("change", fillPrice);
+  // Typing in any field hides the old result (A22). The month and area also refill the price.
+  $("bill-form").addEventListener("input", hideResult);
+  $("month").addEventListener("change", () => {
+    fillPrice();
+    hideResult();
+  });
   for (const radio of document.querySelectorAll('input[name="area"]')) {
-    radio.addEventListener("change", fillPrice);
+    radio.addEventListener("change", () => {
+      fillPrice();
+      hideResult();
+    });
   }
   $("bill-form").addEventListener("submit", onCheck);
 }
@@ -43,21 +67,16 @@ function showError(message) {
 function clearError() {
   $("error").textContent = "";
   $("error").hidden = true;
-  for (const id of ["last", "current", "price", "owner"]) {
+  for (const id of FIELD_IDS) {
     $(id).removeAttribute("aria-invalid");
   }
 }
 
-function markInvalid(message) {
-  const fieldsByMessage = {
-    "reading": ["last", "current"],
-    "price per kWh": ["price"],
-    "owner": ["owner"],
-  };
-  for (const [word, ids] of Object.entries(fieldsByMessage)) {
-    if (message.includes(word)) {
-      for (const id of ids) $(id).setAttribute("aria-invalid", "true");
-    }
+// calc.js says which fields are wrong, so the wording of a message can change freely.
+function markInvalid(fields) {
+  for (const id of fields || []) {
+    const field = $(id);
+    if (field) field.setAttribute("aria-invalid", "true");
   }
 }
 
@@ -74,15 +93,19 @@ function onCheck(event) {
   });
 
   if (!result.ok) {
-    markInvalid(result.error);
+    markInvalid(result.fields);
     showError(result.error);
     return;
   }
 
-  $("r-kwh").textContent = `${formatKwh(result.kwh)} kWh`;
-  $("r-energy-label").textContent = `${formatKwh(result.kwh)} kWh × ${formatLL(result.pricePerKwh)}`;
+  // Show the slip before filling it, so the live region announces the bill.
+  $("result").hidden = false;
+
+  $("r-kwh").textContent = `${formatKwh(result.kwh)}${NBSP}kWh`;
+  $("r-energy-label").textContent =
+    `${formatKwh(result.kwh)}${NBSP}kWh × ${formatLL(result.pricePerKwh)}`;
   $("r-energy").textContent = formatLL(result.energy);
-  $("r-fee-label").textContent = `Fixed fee, ${$("amps").value} A`;
+  $("r-fee-label").textContent = `Fixed fee, ${$("amps").value}${NBSP}A`;
   $("r-fee").textContent = formatLL(result.fee);
   $("r-total").textContent = formatLL(result.total);
 
@@ -96,8 +119,8 @@ function onCheck(event) {
     verdict.hidden = true;
   }
 
-  $("result").hidden = false;
-  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  const reduceMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  $("result").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
 
 setUp();

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   checkBill,
+  parseNumber,
   comparisonMessage,
   compareWithOwner,
   energyCost,
@@ -23,7 +24,10 @@ test("A1: readings 1,250 and 1,400 give 150 kWh used", () => {
 test("A2: this reading lower than last reading shows the error and no bill", () => {
   const result = checkBill({ last: "1,400", current: "1,250", ...august });
   assert.equal(result.ok, false);
-  assert.equal(result.error, "This month's reading can't be lower than last month's.");
+  assert.equal(
+    result.error,
+    "This month's reading can't be lower than last month's. Check that the two readings aren't swapped.",
+  );
   assert.equal(result.total, undefined);
 });
 
@@ -105,7 +109,10 @@ test("A16: owner charged the same or less is not above the official price", () =
 
   const less = compareWithOwner(7621150, 7500000);
   assert.equal(less.status, "under");
-  assert.equal(comparisonMessage(less), "Your bill is LL 121,150 below the official price.");
+  assert.equal(
+    comparisonMessage(less),
+    "You were charged LL 121,150 less than the official price.",
+  );
 });
 
 test("A17: an empty owner field shows no comparison", () => {
@@ -147,4 +154,84 @@ test("Edge: the same reading twice gives 0 kWh and only the fixed fee", () => {
   const result = checkBill({ last: 1400, current: 1400, amps: 10, price: 48241 });
   assert.equal(result.kwh, 0);
   assert.equal(result.total, 685000);
+});
+
+test('Edge: "1e3", "0x10" and other odd text are refused, not read as numbers', () => {
+  for (const text of ["1e3", "0x10", "-5", "+5", "abc", "Infinity", "1 250", "1.2.3", ".", ","]) {
+    assert.ok(Number.isNaN(parseNumber(text)), `expected "${text}" to be refused`);
+  }
+  // What a bill really looks like still works.
+  assert.equal(parseNumber("1,250"), 1250);
+  assert.equal(parseNumber(" 1400.9 "), 1400.9);
+  assert.equal(parseNumber("8,000,000"), 8000000);
+  assert.equal(parseNumber("0"), 0);
+
+  // "1e3" in a reading is an error, not 1000 kWh.
+  const result = checkBill({ last: "1e3", current: "1,400", ...august });
+  assert.equal(result.ok, false);
+  assert.equal(result.error, MESSAGES.INVALID_READING);
+});
+
+test("Edge: a failed check says which fields the page should mark", () => {
+  const price = checkBill({ last: 1250, current: 1400, amps: 5, price: "0" });
+  assert.deepEqual(price.fields, ["price"]);
+
+  const owner = checkBill({ last: 1250, current: 1400, amps: 5, price: 48241, ownerCharged: "abc" });
+  assert.deepEqual(owner.fields, ["owner"]);
+
+  const amps = checkBill({ last: 1250, current: 1400, amps: 7, price: 48241 });
+  assert.deepEqual(amps.fields, ["amps"]);
+
+  // Only the reading that is actually wrong.
+  assert.deepEqual(checkBill({ last: "1,250", current: "", ...august }).fields, ["current"]);
+  assert.deepEqual(checkBill({ last: "", current: "1,400", ...august }).fields, ["last"]);
+  assert.deepEqual(checkBill({ last: "", current: "", ...august }).fields, ["last", "current"]);
+
+  // A swap implicates both readings, which is what the message tells the user to check.
+  assert.deepEqual(checkBill({ last: "1,400", current: "1,250", ...august }).fields, [
+    "last",
+    "current",
+  ]);
+
+  // A bill that works has nothing to mark.
+  assert.equal(checkBill({ last: 1250, current: 1400, amps: 5, price: 48241 }).fields, undefined);
+});
+
+test('Edge: a comma is only a thousands separator, so "1400,5" is refused', () => {
+  // Properly grouped commas, and a dot for the decimals, still work.
+  assert.equal(parseNumber("1,250"), 1250);
+  assert.equal(parseNumber("12,345.6"), 12345.6);
+  assert.equal(parseNumber("8,000,000"), 8000000);
+  assert.equal(parseNumber("1250.5"), 1250.5);
+
+  // A decimal comma, or any other grouping, is not a number.
+  for (const text of ["1400,5", "1250,5", "12,50", "1,25,0", "1,,2", "1,2345", "1234,567"]) {
+    assert.ok(Number.isNaN(parseNumber(text)), `expected "${text}" to be refused`);
+  }
+
+  // The reading 1400,5 used to be read as 14,005 kWh and gave a bill ten times too
+  // large. Now it is an error that says how to type it.
+  const result = checkBill({ last: "0", current: "1400,5", ...august });
+  assert.equal(result.ok, false);
+  assert.equal(result.error, MESSAGES.BAD_COMMAS);
+  assert.match(result.error, /dot for decimals/);
+  assert.deepEqual(result.fields, ["current"]);
+  assert.equal(result.total, undefined);
+
+  // Caught in every field that takes a number, and only in the field that has it.
+  assert.deepEqual(checkBill({ last: "1400,5", current: "1,500", ...august }).fields, ["last"]);
+  assert.deepEqual(
+    checkBill({ last: 1250, current: 1400, amps: 5, price: "48,24,1" }).fields,
+    ["price"],
+  );
+  assert.deepEqual(
+    checkBill({ last: 1250, current: 1400, amps: 5, price: 48241, ownerCharged: "8,00,000" })
+      .fields,
+    ["owner"],
+  );
+
+  // A dot in the same place is fine.
+  const good = checkBill({ last: "0", current: "1400.5", ...august });
+  assert.equal(good.ok, true);
+  assert.equal(good.kwh, 1400.5);
 });

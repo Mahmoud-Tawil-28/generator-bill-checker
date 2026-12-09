@@ -6,25 +6,71 @@ export const FEE_10A = 685000;
 export const FEE_PER_EXTRA_5A = 300000;
 export const AMP_OPTIONS = [5, 10, 15, 20, 25, 30];
 
+// Every message says what is wrong, then how to put it right.
 export const MESSAGES = {
-  INVALID_READING: "Enter both meter readings as numbers, 0 or more.",
-  READING_LOWER: "This month's reading can't be lower than last month's.",
-  INVALID_PRICE: "Enter the price per kWh as a number above 0.",
-  INVALID_OWNER: "Enter what the owner charged as a number, or leave it empty.",
-  INVALID_AMPS: "Choose your amps: 5, 10, 15, 20, 25 or 30.",
+  INVALID_READING:
+    "A meter reading is missing or is not a number. Type both readings as numbers, 0 or more.",
+  READING_LOWER:
+    "This month's reading can't be lower than last month's. Check that the two readings aren't swapped.",
+  INVALID_PRICE:
+    "The price per kWh is missing or is not above 0. Type the price from your bill, or pick a month to fill it in.",
+  INVALID_OWNER:
+    "What the owner charged is not a number. Type the amount in lira, or leave the field empty to skip the comparison.",
+  INVALID_AMPS: "No subscription size is chosen. Pick your amps: 5, 10, 15, 20, 25 or 30.",
+  BAD_COMMAS:
+    "A comma is in the wrong place. Use a comma only between groups of 3 digits, and a dot for decimals, like 1,250.5.",
 };
 
-// Turns what the user typed ("1,250", " 1400.9 ") into a number. Empty or not a number gives NaN.
+// Which fields the page should mark when a check fails. The ids are the inputs in index.html,
+// so app.js needs no table of its own.
+export const FIELDS_BY_CODE = {
+  INVALID_READING: ["last", "current"],
+  READING_LOWER: ["last", "current"],
+  INVALID_PRICE: ["price"],
+  INVALID_OWNER: ["owner"],
+  INVALID_AMPS: ["amps"],
+};
+
+// What a number may look like: digits, commas only between groups of exactly 3 digits,
+// and at most one dot for the decimals. So "1,250" and "12,345.6" are numbers, while
+// "1e3", "0x10" and the decimal comma in "1400,5" are not.
+const NUMBER_SHAPE = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?$|^\.\d+$/;
+
+// Digits, commas and at most one dot, whatever order they come in.
+const DIGITS_COMMAS_DOT = /^[\d,]*(?:\.\d*)?$/;
+
+// Turns what the user typed ("1,250", " 1400.9 ") into a number. Anything that is not
+// shaped like a number gives NaN.
 export function parseNumber(text) {
   if (text === null || text === undefined) return NaN;
-  const cleaned = String(text).replace(/,/g, "").trim();
-  if (cleaned === "") return NaN;
-  const value = Number(cleaned);
+  const cleaned = String(text).trim();
+  if (!NUMBER_SHAPE.test(cleaned)) return NaN;
+  const value = Number(cleaned.replace(/,/g, ""));
   return Number.isFinite(value) ? value : NaN;
+}
+
+// True when the text is only digits, commas and a dot, but a comma is not a thousands
+// separator ("1400,5", "12,50"). Stripping such a comma would silently multiply the
+// bill, so the page says so instead.
+export function hasMisplacedCommas(text) {
+  if (text === null || text === undefined) return false;
+  const cleaned = String(text).trim();
+  if (!cleaned.includes(",")) return false;
+  if (!/\d/.test(cleaned)) return false;
+  if (!DIGITS_COMMAS_DOT.test(cleaned)) return false;
+  return !NUMBER_SHAPE.test(cleaned);
 }
 
 function isValidReading(value) {
   return Number.isFinite(value) && value >= 0;
+}
+
+// Which reading the user has to put right.
+function readingFields(last, current) {
+  const bad = [];
+  if (!isValidReading(last)) bad.push("last");
+  if (!isValidReading(current)) bad.push("current");
+  return bad.length ? bad : ["last", "current"];
 }
 
 // R1: kWh used between two readings, kept to 2 decimals.
@@ -80,18 +126,32 @@ export function formatKwh(kwh) {
 }
 
 // R4: the whole check. Takes raw text from the form (or numbers) and returns
-// either { ok: true, ... } or { ok: false, error: "<message>" }.
+// either { ok: true, ... } or { ok: false, error: "<message>", fields: ["<id>"] }.
 export function checkBill({ last, current, amps, price, ownerCharged }) {
   const lastValue = typeof last === "number" ? last : parseNumber(last);
   const currentValue = typeof current === "number" ? current : parseNumber(current);
   const priceValue = typeof price === "number" ? price : parseNumber(price);
   const ampsValue = Number(amps);
 
+  // A decimal comma is refused outright: it is the one wrong input that would otherwise
+  // produce a plausible bill ten times too large.
+  const commaFields = [
+    ["last", last],
+    ["current", current],
+    ["price", price],
+    ["owner", ownerCharged],
+  ]
+    .filter(([, value]) => hasMisplacedCommas(value))
+    .map(([id]) => id);
+  if (commaFields.length) {
+    return { ok: false, error: MESSAGES.BAD_COMMAS, fields: commaFields };
+  }
+
   let ownerValue = null;
   if (ownerCharged !== undefined && ownerCharged !== null && String(ownerCharged).trim() !== "") {
     ownerValue = typeof ownerCharged === "number" ? ownerCharged : parseNumber(ownerCharged);
     if (Number.isNaN(ownerValue) || ownerValue < 0) {
-      return { ok: false, error: MESSAGES.INVALID_OWNER };
+      return { ok: false, error: MESSAGES.INVALID_OWNER, fields: FIELDS_BY_CODE.INVALID_OWNER };
     }
   }
 
@@ -110,7 +170,10 @@ export function checkBill({ last, current, amps, price, ownerCharged }) {
       comparison: compareWithOwner(total, ownerValue),
     };
   } catch (error) {
-    return { ok: false, error: MESSAGES[error.message] || MESSAGES.INVALID_READING };
+    const code = MESSAGES[error.message] ? error.message : "INVALID_READING";
+    const fields =
+      code === "INVALID_READING" ? readingFields(lastValue, currentValue) : FIELDS_BY_CODE[code];
+    return { ok: false, error: MESSAGES[code], fields };
   }
 }
 
@@ -121,7 +184,7 @@ export function comparisonMessage(comparison) {
     return `You were charged ${formatLL(comparison.difference)} more than the official price.`;
   }
   if (comparison.status === "under") {
-    return `Your bill is ${formatLL(comparison.difference)} below the official price.`;
+    return `You were charged ${formatLL(comparison.difference)} less than the official price.`;
   }
   return "Your bill matches the official price.";
 }

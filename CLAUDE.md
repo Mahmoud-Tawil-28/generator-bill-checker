@@ -2,7 +2,7 @@
 
 Generator Bill Checker: one page that tells a family what their generator bill should
 be at the official price. Read SPEC.md before any change. Every change must serve a
-requirement (R1-R8) or an acceptance criterion (A1-A20) in SPEC.md.
+requirement (R1-R8) or an acceptance criterion (A1-A22) in SPEC.md.
 
 ## Stack
 

@@ -283,6 +283,10 @@ input[aria-invalid="true"] {
   padding-top: 0.6rem;
   border-top: 2px solid var(--ink);
   font-size: 1.25rem;
+  /* A18: a large total (LL 57,305,000) wraps onto its own line instead of
+     pushing the page sideways on a 320 px phone. */
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
 }
 
 .line.total dt,
@@ -300,7 +304,12 @@ input[aria-invalid="true"] {
 }
 
 .line.total dt {
-  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.line.total dd {
+  margin-left: auto;
 }
 
 .verdict {
