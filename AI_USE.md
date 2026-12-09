@@ -40,4 +40,4 @@ project. This file says what we used, for what, and what we checked ourselves.
 - The pitch PDF first came out as 3 pages; we asked for a 1-page version.
 - We checked the November 2026 prices (50,382 and 55,420 LL per kWh) against the Ministry's statement as reported by MTV Lebanon.
 - We refused to commit until the reviewer's "ten times too large" problem was fixed.
-- [fill in: what you tried on the live site on your own phones]
+- We tested the live site on our phones: the LBCI example, hiding the old result, and a 30 A bill.
