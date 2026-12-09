@@ -1,0 +1,331 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --wall: #e4e9ec;      /* painted concrete, like the wall the meter hangs on */
+  --paper: #ffffff;
+  --ink: #17202a;
+  --muted: #4f5b66;
+  --meter: #232a30;     /* the meter's dark counter window */
+  --digits: #eef0e6;
+  --cable: #f5b700;     /* generator-cable yellow */
+  --over: #b3261e;
+  --ok: #1e6b45;
+  --line: #c5ced4;
+  --radius: 10px;
+  font-family: "Atkinson Hyperlegible", "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--wall);
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.intro h1 {
+  font-size: 2rem;
+  line-height: 1.15;
+  margin: 0.5rem 0 0.5rem;
+}
+
+.intro p {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  min-width: 0;
+}
+
+legend,
+label {
+  font-weight: 700;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+/* The meter windows: the one bold element on the page. */
+.meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.meters legend {
+  grid-column: 1 / -1;
+}
+
+.meter label {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.meter input {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 3px solid #12171b;
+  border-radius: var(--radius);
+  background: var(--meter);
+  color: var(--digits);
+  font: inherit;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.meter input::placeholder {
+  color: #5f6a72;
+}
+
+.field {
+  margin-bottom: 1.25rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+input,
+select {
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.price-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.hint {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.area .choice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.area .choice:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.area .choice input {
+  margin-top: 0.3rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--ink);
+}
+
+.area .choice strong {
+  display: block;
+}
+
+.area .choice span {
+  color: var(--muted);
+}
+
+.area .choice strong {
+  color: var(--ink);
+}
+
+button {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--cable);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ffc61a;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+.area .choice:has(input:focus-visible) {
+  outline: 3px solid var(--cable);
+  outline-offset: 2px;
+}
+
+.meter input:focus-visible {
+  border-color: var(--cable);
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--over);
+}
+
+.error {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: #fbe9e7;
+  color: var(--over);
+  font-weight: 700;
+}
+
+/* The result reads like the paper slip the generator owner hands over. */
+.slip {
+  margin-top: 1.75rem;
+  padding: 1.25rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.slip h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.75rem;
+}
+
+.slip dl {
+  margin: 0;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+}
+
+.line dt {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.line::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  border-bottom: 2px dotted var(--line);
+  min-width: 1rem;
+}
+
+.line dd {
+  order: 2;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.line.total {
+  margin-top: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 2px solid var(--ink);
+  font-size: 1.25rem;
+}
+
+.line.total dt,
+.line.total dd {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.line.total {
+  justify-content: space-between;
+}
+
+.line.total::after {
+  display: none;
+}
+
+.line.total dt {
+  white-space: nowrap;
+}
+
+.verdict {
+  margin: 1rem 0 0;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.verdict.over {
+  background: #fbe9e7;
+  color: var(--over);
+}
+
+.verdict.ok {
+  background: #e3f2e9;
+  color: var(--ok);
+}
+
+footer {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+footer p {
+  margin: 0 0 0.3rem;
+}

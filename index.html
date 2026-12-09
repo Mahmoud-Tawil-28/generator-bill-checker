@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generator Bill Checker</title>
+  <meta name="description" content="Check your generator bill against the official price per kWh set by the Ministry of Energy and Water.">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <h1>Check your generator bill</h1>
+      <p>Type your two meter readings and see what you should pay at the official price.</p>
+    </header>
+
+    <form id="bill-form" novalidate>
+      <fieldset class="meters">
+        <legend>Meter readings, in kWh</legend>
+        <div class="meter">
+          <label for="last">Last month</label>
+          <input id="last" name="last" inputmode="decimal" autocomplete="off" placeholder="1,250">
+        </div>
+        <div class="meter">
+          <label for="current">This month</label>
+          <input id="current" name="current" inputmode="decimal" autocomplete="off" placeholder="1,400">
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="amps">Your subscription</label>
+        <select id="amps" name="amps"></select>
+      </div>
+
+      <fieldset class="area">
+        <legend>Which official price applies to you</legend>
+        <label class="choice">
+          <input type="radio" name="area" value="standard" checked>
+          <span><strong>Standard price</strong>Cities and areas below 700 m</span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="area" value="higher">
+          <span><strong>Higher price</strong>Villages above 700 m, or a city where the generator's network runs more than 300 m</span>
+        </label>
+      </fieldset>
+
+      <div class="field price-row">
+        <div>
+          <label for="month">Official prices for</label>
+          <select id="month" name="month"></select>
+        </div>
+        <div>
+          <label for="price">Price per kWh, in LL</label>
+          <input id="price" name="price" inputmode="decimal" autocomplete="off">
+        </div>
+      </div>
+      <p class="hint">Filled in from the Ministry of Energy and Water. If your bill shows a different price per kWh, type it here.</p>
+
+      <div class="field">
+        <label for="owner">What the owner charged, in LL <span class="optional">(optional)</span></label>
+        <input id="owner" name="owner" inputmode="decimal" autocomplete="off" placeholder="Leave empty to skip">
+      </div>
+
+      <p class="error" id="error" role="alert" hidden></p>
+
+      <button type="submit">Check my bill</button>
+    </form>
+
+    <section class="slip" id="result" aria-live="polite" hidden>
+      <h2>Your bill at the official price</h2>
+      <dl>
+        <div class="line"><dt>Used</dt><dd id="r-kwh"></dd></div>
+        <div class="line"><dt id="r-energy-label">Energy</dt><dd id="r-energy"></dd></div>
+        <div class="line"><dt id="r-fee-label">Fixed fee</dt><dd id="r-fee"></dd></div>
+        <div class="line total"><dt>You should pay</dt><dd id="r-total"></dd></div>
+      </dl>
+      <p class="verdict" id="r-compare" hidden></p>
+    </section>
+
+    <footer>
+      <p>Prices: <span id="source">Ministry of Energy and Water</span>. Nothing you type leaves this page.</p>
+      <p>A student project for CCE 395 at AUST, by Team 8.</p>
+    </footer>
+  </main>
+</body>
+</html>

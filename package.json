@@ -1,0 +1,9 @@
+{
+  "name": "generator-bill-checker",
+  "private": true,
+  "description": "Check a generator bill against the official price per kWh.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
