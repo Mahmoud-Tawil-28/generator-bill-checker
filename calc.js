@@ -6,6 +6,9 @@ export const FEE_10A = 685000;
 export const FEE_PER_EXTRA_5A = 300000;
 export const AMP_OPTIONS = [5, 10, 15, 20, 25, 30];
 
+// Keeps a number and its unit on one line ("150 kWh", "5 A").
+const NBSP = "\u00a0";
+
 // Every message says what is wrong, then how to put it right.
 export const MESSAGES = {
   INVALID_READING:
@@ -125,6 +128,14 @@ export function formatKwh(kwh) {
   return kwh.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 
+// R9 (A23): the price per kWh is a rate the user may type with decimals, not a billed
+// amount, so it is shown in full. Rounding it to whole lira would make the explanation
+// contradict itself: at LL 48,241.5 the energy cost of 150 kWh is LL 7,236,225, but a
+// rounded "LL 48,242" on the same line multiplies out to LL 7,236,300.
+export function formatPrice(pricePerKwh) {
+  return `LL ${pricePerKwh.toLocaleString("en-US", { maximumFractionDigits: 20 })}`;
+}
+
 // R4: the whole check. Takes raw text from the form (or numbers) and returns
 // either { ok: true, ... } or { ok: false, error: "<message>", fields: ["<id>"] }.
 export function checkBill({ last, current, amps, price, ownerCharged }) {
@@ -162,6 +173,9 @@ export function checkBill({ last, current, amps, price, ownerCharged }) {
     const total = fee + energy;
     return {
       ok: true,
+      last: lastValue,
+      current: currentValue,
+      amps: ampsValue,
       kwh,
       pricePerKwh: priceValue,
       fee,
@@ -175,6 +189,22 @@ export function checkBill({ last, current, amps, price, ownerCharged }) {
       code === "INVALID_READING" ? readingFields(lastValue, currentValue) : FIELDS_BY_CODE[code];
     return { ok: false, error: MESSAGES[code], fields };
   }
+}
+
+// R9 (A23): the same bill written out step by step with the user's own numbers, so they
+// can redo it by hand and compare each line with their printed bill. Takes the result of
+// a successful checkBill().
+export function explainBill({ last, current, amps, kwh, pricePerKwh, energy, fee, total }) {
+  const kwhText = `${formatKwh(kwh)}${NBSP}kWh`;
+  // "LL" stays on the same line as its amount when a long sum wraps on a phone.
+  const money = (amount) => formatLL(amount).replace(" ", NBSP);
+  const price = formatPrice(pricePerKwh).replace(" ", NBSP);
+  return {
+    kwh: `${formatKwh(current)} − ${formatKwh(last)} = ${kwhText}`,
+    energy: `${kwhText} × ${price} = ${money(energy)}`,
+    fee: `${amps}${NBSP}A = ${money(fee)}`,
+    total: `${money(fee)} + ${money(energy)} = ${money(total)}`,
+  };
 }
 
 // R6: the sentence shown under the bill.

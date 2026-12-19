@@ -1,5 +1,13 @@
 // Connects the page to calc.js and prices.js. No data is saved or sent anywhere.
-import { AMP_OPTIONS, checkBill, comparisonMessage, formatKwh, formatLL } from "./calc.js";
+import {
+  AMP_OPTIONS,
+  checkBill,
+  comparisonMessage,
+  explainBill,
+  formatKwh,
+  formatLL,
+  formatPrice,
+} from "./calc.js";
 import { findMonth, initialState, monthsNewestFirst, priceFor } from "./prices.js";
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +30,16 @@ function fillPrice() {
   if (!entry) return;
   $("price").value = priceFor(entry, selectedArea()).toLocaleString("en-US");
   $("source").textContent = entry.source;
+}
+
+// A24: where the price per kWh came from: the chosen month's official price, or the user's own.
+function priceSource(pricePerKwh) {
+  const entry = findMonth($("month").value);
+  const area = selectedArea();
+  if (entry && priceFor(entry, area) === pricePerKwh) {
+    return `the official ${area} price for ${entry.label} (${entry.source})`;
+  }
+  return "the price you typed, not the month's official price";
 }
 
 // A22: an old bill must never sit on screen next to inputs the user has changed.
@@ -103,11 +121,19 @@ function onCheck(event) {
 
   $("r-kwh").textContent = `${formatKwh(result.kwh)}${NBSP}kWh`;
   $("r-energy-label").textContent =
-    `${formatKwh(result.kwh)}${NBSP}kWh × ${formatLL(result.pricePerKwh)}`;
+    `${formatKwh(result.kwh)}${NBSP}kWh × ${formatPrice(result.pricePerKwh)}`;
   $("r-energy").textContent = formatLL(result.energy);
   $("r-fee-label").textContent = `Fixed fee, ${$("amps").value}${NBSP}A`;
   $("r-fee").textContent = formatLL(result.fee);
   $("r-total").textContent = formatLL(result.total);
+
+  // R9 (A23, A24): the same bill, step by step, with the user's own numbers.
+  const steps = explainBill(result);
+  $("how-kwh").textContent = steps.kwh;
+  $("how-energy").textContent = steps.energy;
+  $("how-fee").textContent = steps.fee;
+  $("how-total").textContent = steps.total;
+  $("how-source").textContent = priceSource(result.pricePerKwh);
 
   const verdict = $("r-compare");
   if (result.comparison) {

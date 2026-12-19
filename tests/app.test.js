@@ -1,4 +1,4 @@
-// A12, A13, A21, A22 and the A2/A15/A17 results as they appear on the page.
+// A12, A13, A21, A22, A23, A24 and the A2/A15/A17 results as they appear on the page.
 // app.js is loaded against the fake page in tests/fake-dom.js, so no browser is needed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -196,4 +196,36 @@ test("Edge: with no area checked the page uses the standard price", async () => 
   dom.submit();
   assert.equal(dom.get("result").hidden, false);
   assert.equal(dom.get("r-total").textContent, "LL 7,621,150");
+});
+
+test("A23 (page): \"How is this calculated?\" shows the user's own numbers", async () => {
+  const dom = await freshApp();
+  fillValidBill(dom);
+  dom.submit();
+
+  assert.equal(dom.get("result").hidden, false);
+  assert.equal(dom.get("how-kwh").textContent, `1,400 − 1,250 = 150${NBSP}kWh`);
+  assert.equal(dom.get("how-energy").textContent, `150${NBSP}kWh × LL\u00a048,241 = LL\u00a07,236,150`);
+  assert.equal(dom.get("how-fee").textContent, `5${NBSP}A = LL\u00a0385,000`);
+  assert.equal(dom.get("how-total").textContent, "LL\u00a0385,000 + LL\u00a07,236,150 = LL\u00a07,621,150");
+});
+
+test("A24 (page): the explanation says where the price per kWh came from", async () => {
+  const dom = await freshApp();
+  dom.chooseMonth("2026-08");
+  fillValidBill(dom, { price: august.standard.toLocaleString("en-US") });
+  dom.submit();
+  const official = dom.get("how-source").textContent;
+  assert.ok(official.includes("standard"), official);
+  assert.ok(official.includes(august.label), official);
+  assert.ok(official.includes(august.source), official);
+
+  dom.choose("higher");
+  fillValidBill(dom, { price: august.higher.toLocaleString("en-US") });
+  dom.submit();
+  assert.ok(dom.get("how-source").textContent.includes("higher"));
+
+  fillValidBill(dom, { price: "50,000" });
+  dom.submit();
+  assert.equal(dom.get("how-source").textContent, "the price you typed, not the month's official price");
 });

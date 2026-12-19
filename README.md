@@ -2,9 +2,13 @@
 
 Check your monthly generator bill in Lebanon against the official price set by the
 Ministry of Energy and Water. Type your two meter readings, pick your amps, and see
-what you should pay. If you type what the owner charged, it shows the difference.
+what you should pay. If you type what the owner charged, it shows the difference, and
+"How is this calculated?" shows every step with your own numbers so you can check it
+against your printed bill. It is for metered subscriptions, and there is nothing to
+download: it runs in the browser.
 
-**Live:** https://mahmoud-tawil-28.github.io/generator-bill-checker/
+**Live:** https://mahmoud-tawil-28.github.io/generator-bill-checker/ (short link: https://tinyurl.com/genbillcheck)
+The short link goes through TinyURL, which counts clicks; the full link does not.
 
 CCE 395 Project 2, Team 8: Mahmoud Tawil and Mohammad Abed Al Rahman.
 
@@ -63,7 +67,7 @@ The Ministry publishes the new price near the end of each month.
 | `calc.js` | All the bill calculations, as plain functions |
 | `prices.js` | The official prices for each month |
 | `tests/` | One test per acceptance criterion |
-| `SPEC.md` | Requirements R1-R8 and acceptance criteria A1-A22 |
+| `SPEC.md` | Requirements R1-R9 and acceptance criteria A1-A25 |
 | `CLAUDE.md` | Our project rules for Claude Code |
 | `AI_USE.md` | How we used AI in this project |
 | `.claude/agents/` | Our 3 Claude Code agents: architect, tester, reviewer |

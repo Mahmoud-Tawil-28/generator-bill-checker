@@ -58,6 +58,16 @@ body {
   font-size: 1.05rem;
 }
 
+/* A25: who the page is for, before they start typing. */
+.intro .note {
+  padding: 0.65rem 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
 fieldset {
   border: 0;
   padding: 0;
@@ -189,6 +199,10 @@ select {
 
 .area .choice strong {
   color: var(--ink);
+}
+
+.area .hint {
+  margin: 0.25rem 0 0;
 }
 
 button {
@@ -327,6 +341,51 @@ input[aria-invalid="true"] {
 .verdict.ok {
   background: #e3f2e9;
   color: var(--ok);
+}
+
+/* R9: the working, folded away until the user asks for it. */
+.how {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 2px dotted var(--line);
+}
+
+.how summary {
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.25rem 0;
+}
+
+.how summary:focus-visible {
+  outline: 3px solid var(--cable);
+  outline-offset: 2px;
+}
+
+.how ol {
+  margin: 0.5rem 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.how li {
+  margin-bottom: 0.5rem;
+}
+
+.how .step {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.how .sum {
+  display: block;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.how p {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
 footer {

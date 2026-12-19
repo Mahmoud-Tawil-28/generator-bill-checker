@@ -7,6 +7,7 @@ import {
   comparisonMessage,
   compareWithOwner,
   energyCost,
+  explainBill,
   fixedFee,
   formatLL,
   MESSAGES,
@@ -234,4 +235,35 @@ test('Edge: a comma is only a thousands separator, so "1400,5" is refused', () =
   const good = checkBill({ last: "0", current: "1400.5", ...august });
   assert.equal(good.ok, true);
   assert.equal(good.kwh, 1400.5);
+});
+
+// R9
+test("A23: the explanation shows each step with the user's own numbers", () => {
+  const NBSP = "\u00a0";
+  const result = checkBill({ last: "1,250", current: "1,400", ...august });
+  assert.equal(result.ok, true);
+  const steps = explainBill(result);
+  assert.equal(steps.kwh, `1,400 − 1,250 = 150${NBSP}kWh`);
+  assert.equal(steps.energy, `150${NBSP}kWh × LL\u00a048,241 = LL\u00a07,236,150`);
+  assert.equal(steps.fee, `5${NBSP}A = LL\u00a0385,000`);
+  assert.equal(steps.total, "LL\u00a0385,000 + LL\u00a07,236,150 = LL\u00a07,621,150");
+});
+
+test("A23: the explanation adds up when the price per kWh has decimals", () => {
+  const NBSP = "\u00a0";
+  const result = checkBill({ last: "1,250", current: "1,400", amps: "5", price: "48,241.5" });
+  assert.equal(result.ok, true);
+  assert.equal(result.energy, 7236225);
+  // The price is shown in full, so the line multiplies out to the energy cost beside it.
+  const steps = explainBill(result);
+  assert.equal(steps.energy, `150${NBSP}kWh × LL${NBSP}48,241.5 = LL${NBSP}7,236,225`);
+});
+
+test("A23: the explanation adds up to the bill for decimals and large subscriptions", () => {
+  const result = checkBill({ last: "1,250", current: "1,400.5", amps: "30", price: "53,065" });
+  assert.equal(result.ok, true);
+  const steps = explainBill(result);
+  assert.equal(steps.kwh, "1,400.5 − 1,250 = 150.5\u00a0kWh");
+  assert.equal(steps.fee, "30\u00a0A = LL\u00a01,885,000");
+  assert.ok(steps.total.endsWith(`= ${formatLL(result.total).replace(" ", "\u00a0")}`));
 });

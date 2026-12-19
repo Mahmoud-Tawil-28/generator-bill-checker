@@ -105,6 +105,22 @@ subscriptions, accounts, Arabic. We add these only if real users ask.
 - **A20.** Given the user checks a bill, then nothing is saved or sent anywhere:
   no accounts, no forms sent, no analytics.
 
+### R9. Explain the result (added 19 December 2026, from user feedback)
+
+Of our 10 users outside the class, one asked for a clearer explanation of how the
+bill is worked out and how to check it, one did not know how to pick their area,
+4 pay a fixed amount for their amps, and one wrote "Don't have an app".
+
+- **A23.** Given the LBCI example (readings 1,250 and 1,400, 5 A, LL 48,241),
+  when the user opens "How is this calculated?", then it shows
+  "1,400 − 1,250 = 150 kWh", "150 kWh × LL 48,241 = LL 7,236,150",
+  "5 A = LL 385,000" and "LL 385,000 + LL 7,236,150 = LL 7,621,150".
+- **A24.** Given the price per kWh is the chosen month's official price, then the
+  explanation names the area, the month and where the price came from. Given the
+  user typed a different price, then it says the bill uses the price they typed.
+- **A25.** Given the page opens, then it says that it is for metered subscriptions,
+  that there is nothing to download, and how to choose the area when unsure.
+
 ## Constraints
 
 - Plain HTML, CSS and JavaScript. No frameworks, no build step.

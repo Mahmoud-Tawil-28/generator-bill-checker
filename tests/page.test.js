@@ -66,3 +66,11 @@ test("A2 (page): the form uses the Check button and shows errors in an alert", (
   assert.match(html, /<button type="submit">Check my bill<\/button>/);
   assert.match(html, /id="error" role="alert"/);
 });
+
+test("A25: the page says who it is for, that nothing is downloaded, and how to pick the area", () => {
+  assert.match(html, /id="meter-note"[^>]*>For metered subscriptions only/);
+  assert.match(html, /fixed amount for your amps/);
+  assert.match(html, /Nothing to download/);
+  assert.match(html, /id="area-hint"[^>]*>Not sure\? Choose Standard/);
+  assert.match(html, /<summary>How is this calculated\?<\/summary>/);
+});

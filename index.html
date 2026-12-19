@@ -13,6 +13,7 @@
     <header class="intro">
       <h1>Check your generator bill</h1>
       <p>Type your two meter readings and see what you should pay at the official price.</p>
+      <p class="note" id="meter-note">For metered subscriptions only: if you pay a fixed amount for your amps, there is no official price per kWh to check it against. Nothing to download: it works in your browser.</p>
     </header>
 
     <form id="bill-form" novalidate>
@@ -43,6 +44,7 @@
           <input type="radio" name="area" value="higher">
           <span><strong>Higher price</strong>Villages above 700&nbsp;m, or a city where the generator's network runs more than 300&nbsp;m</span>
         </label>
+        <p class="hint" id="area-hint">Not sure? Choose Standard if you live in a city or town below 700&nbsp;m. Ask your generator owner how long the network is: if it runs more than 300&nbsp;m, choose Higher price.</p>
       </fieldset>
 
       <div class="field price-row">
@@ -76,6 +78,18 @@
         <div class="line total"><dt>You should pay</dt><dd id="r-total"></dd></div>
       </dl>
       <p class="verdict" id="r-compare" hidden></p>
+
+      <details class="how" id="how">
+        <summary>How is this calculated?</summary>
+        <ol>
+          <li><span class="step">kWh used: this month's reading minus last month's</span> <span class="sum" id="how-kwh"></span></li>
+          <li><span class="step">Energy: kWh used times the price per kWh</span> <span class="sum" id="how-energy"></span></li>
+          <li><span class="step">Fixed fee: LL&nbsp;385,000 for 5&nbsp;A, LL&nbsp;685,000 for 10&nbsp;A, plus LL&nbsp;300,000 for each extra 5&nbsp;A</span> <span class="sum" id="how-fee"></span></li>
+          <li><span class="step">Your bill: fixed fee plus energy</span> <span class="sum" id="how-total"></span></li>
+        </ol>
+        <p>Price per kWh: <span id="how-source"></span>.</p>
+        <p>To check your bill, find the same numbers on it: the two readings, the price per kWh and the fixed fee. If one is different, that is the line to ask your generator owner about.</p>
+      </details>
     </section>
 
     <footer>
