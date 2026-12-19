@@ -35,7 +35,7 @@ project. This file says what we used, for what, and what we checked ourselves.
 | --- | --- | --- |
 | tester | Ran the whole suite (26 of 26 passing) and mapped every criterion A1-A20 to its test; after the fixes it confirmed 39, then 40, passing. | Its first run came before the app files were uploaded, so every test failed. It also said the edge-case tests came from "the Architect's edge cases", though the architect had not run yet. |
 | reviewer | Found a real bug: after pressing Check, changing the area, month or price left the old bill on screen. It also found that a big total could push the page sideways on a phone, and on the second review that "1400,5" was read as 14005, a reading ten times too large. | It rated the ten-times-too-large bug only MEDIUM and still said "OK to commit"; the main session disagreed and we fixed it first. Its first report also stopped halfway, at a heading with nothing under it. |
-| architect | Turned the 10 fixes into ordered steps, and planned how to test app.js on a small fake page with no npm packages. | [fill in: anything its plan got wrong or missed] |
+| architect | Turned the 10 fixes into ordered steps, and planned how to test app.js on a small fake page with no npm packages. | Its plan for the 10 fixes did not catch that "1400,5" would be read as 14005; the reviewer found that on the second review. |
 
 ## What we checked ourselves
 
