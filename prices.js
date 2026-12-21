@@ -13,6 +13,22 @@ export const PRICES = [
       "Ministry of Energy and Water announcement, 26 November 2026, as reported by MTV Lebanon",
   },
   {
+    month: "2026-10",
+    label: "October 2026",
+    standard: 52622,
+    higher: 57884,
+    source:
+      "Ministry of Energy and Water announcement, 30 October 2026, as reported by IMLebanon",
+  },
+  {
+    month: "2026-09",
+    label: "September 2026",
+    standard: 52840,
+    higher: 58124,
+    source:
+      "Ministry of Energy and Water announcement, 1 October 2026, as reported by Al Manar",
+  },
+  {
     month: "2026-08",
     label: "August 2026",
     standard: 48241,
